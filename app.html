@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Fate Docket</title>
+  <style>
+    /* CSS VARIABLES: Easy theme tuning */
+    :root {
+      /* Palette: Paper/Ink/Official */
+      --paper: #fefcf5;
+      --ink: #1a1a1a;
+      --muted-ink: #555555;
+      --folder-tab: #e0d8c3;
+      --folder-border: #c4bca3;
+      
+      /* Wooden Desk Background (Simple texture, not heavy image) */
+      --desk-bg: #8c6c4c;
+      --desk-grain: repeating-linear-gradient(45deg, #8c6c4c, #8c6c4c 10px, #967453 10px, #967453 20px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent; /* Clean touch on Android */
+    }
+
+    body {
+      font-family: 'Courier New', Courier, monospace; /* Use a monospaced "Typewriter" font for official feel */
+      background-color: var(--desk-bg);
+      background-image: var(--desk-grain);
+      color: var(--ink);
+      line-height: 1.4;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 380px;
+      margin: auto 0;
+      perspective: 1000px; /* Subtle 3D context */
+    }
+
+    /* THE FOLDER VIEW */
+    .folder {
+      background-color: var(--paper);
+      border: 2px solid var(--folder-border);
+      border-radius: 4px 24px 4px 4px; /* Curved top-right like a physical folder */
+      box-shadow: 5px 5px 0px rgba(0,0,0,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* FOLDER TAB (Visual decoration) */
+  
+
+    /* Main Content Area */
+    .content {
+      padding: 40px 20px 20px 20px; /* Extra top padding for the tab */
+    }
+
+    /* Official Stamp-like Header */
+    .header {
+      border: 3px double var(--ink);
+      padding: 10px;
+      text-align: center;
+      margin-bottom: 25px;
+      transform: rotate(-1deg); /* Slight imperfection */
+    }
+
+    .header h1 {
+      font-size: 1.3rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Red "CONFIDENTIAL" Stamp */
+    .header-stamp {
+      color: #b91c1c;
+      font-weight: bold;
+      border: 2px solid #b91c1c;
+      padding: 2px 6px;
+      display: inline-block;
+      margin-top: 5px;
+      transform: rotate(-5deg);
+      font-size: 12px;
+    }
+
+    /* INPUT FIELD: Designed like a 'Fill in the blank' line */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .input-line {
+      width: 100%;
+      height: 50px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid var(--ink);
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1.1rem;
+      padding: 0 5px;
+      color: #000;
+    }
+
+    .input-line:focus {
+      outline: none;
+      border-bottom-width: 3px;
+      background-color: rgba(0,0,0,0.03);
+    }
+
+    /* EXAM SELECTOR: Custom list-style */
+    .exam-list {
+      list-style: none;
+    }
+
+    .exam-option {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 10px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    /* Custom Radio styling using only CSS */
+    .exam-option input[type="radio"] {
+      appearance: none; /* Hide default radio */
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      margin-right: 15px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .exam-option input[type="radio"]:checked::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 10px;
+      height: 10px;
+      background-color: var(--ink);
+      border-radius: 50%;
+    }
+
+    /* Highlight the selected option container */
+    .exam-option:has(input:checked) {
+      background-color: var(--folder-tab);
+      border-color: var(--folder-border);
+    }
+
+    .exam-label-text {
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    /* THE MAIN ACTION BUTTON: Tactile & Blocky */
+    .btn-submit {
+      width: 100%;
+      height: 55px;
+      background-color: var(--ink);
+      color: var(--paper);
+      border: none;
+      border-radius: 4px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1.1rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      margin-top: 10px;
+      box-shadow: 3px 3px 0px rgba(0,0,0,0.3);
+    }
+
+    .btn-submit:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px rgba(0,0,0,0.3);
+    }
+
+    /* --- RESULT VIEW --- */
+    #resultView {
+      display: none; /* Initially hidden */
+      text-align: center;
+      padding-top: 10px;
+    }
+
+    /* Result Outcome Title (Big, typewriter style) */
+    #matchTitle {
+      font-size: 1.4rem;
+      font-weight: bold;
+      margin-bottom: 15px;
+      border-bottom: 2px dashed var(--folder-border);
+      padding-bottom: 15px;
+      color: #000;
+    }
+
+    /* Outcome Description */
+    #matchDesc {
+      font-size: 0.95rem;
+      color: var(--muted-ink);
+      margin-bottom: 25px;
+      text-align: left;
+      font-style: italic;
+    }
+
+    /* Red 'REJECTED' or 'APPROVED' Stamp decoration */
+    .final-stamp {
+      color: #b91c1c;
+      font-size: 1.5rem;
+      font-weight: bold;
+      border: 4px solid #b91c1c;
+      padding: 5px 15px;
+      display: inline-block;
+      text-transform: uppercase;
+      transform: rotate(-10deg);
+      margin-bottom: 25px;
+      opacity: 0.8;
+    }
+
+    /* Small Secondary Button */
+    .btn-reset {
+      font-size: 12px;
+      background: transparent;
+      border: 1px solid var(--muted-ink);
+      color: var(--muted-ink);
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="folder">
+    <div class="content">
+
+      <!-- INPUT FORM VIEW -->
+      <form id="fateForm">
+        <div class="header">
+          <h1>Department of Destiny</h1>
+          <div class="header-stamp">TOP SECRET // NOFORN</div>
+        </div>
+
+        <div class="form-group">
+          <label for="candidateName">Candidate Name:</label>
+          <input type="text" id="candidateName" class="input-line" required placeholder="[FILL IN BLANK]" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label>Exam Track (Select One):</label>
+          <ul class="exam-list">
+            <li>
+              <label class="exam-option">
+                <input type="radio" name="exam" value="UPSC" checked>
+                <span class="exam-label-text">UPSC (IAS/IFS)</span>
+              </label>
+            </li>
+            <li>
+              <label class="exam-option">
+                <input type="radio" name="exam" value="SSC">
+                <span class="exam-label-text">SSC (CGL)</span>
+              </label>
+            </li>
+            <li>
+              <label class="exam-option">
+                <input type="radio" name="exam" value="Banking">
+                <span class="exam-label-text">BANKING (PO/Clerk)</span>
+              </label>
+            </li>
+            <li>
+              <label class="exam-option">
+                <input type="radio" name="exam" value="Railway">
+                <span class="exam-label-text">RAILWAY (RRB)</span>
+              </label>
+            </li>
+          </ul>
+        </div>
+
+        <button type="submit" class="btn-submit">Process Fate</button>
+      </form>
+
+      <!-- RESULT VIEW (Initially Hidden) -->
+      <div id="resultView">
+        <div class="header">
+          <h1>Fate Results</h1>
+        </div>
+        
+        <h2 id="matchTitle"></h2>
+        <div id="matchDesc"></div>
+        
+        <div class="final-stamp">ACCEPTED</div>
+        
+        <br>
+        <button id="resetBtn" class="btn-reset">File New Docket</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Same humorous logic as before, just mapped to the new interface
+  const outcomes = {
+    UPSC: [
+      { title: "CHAI STALL GEOPOLITICIAN", desc: "Currently pursuing a PhD in 'Tea-Time Foreign Policy Analysis' while waiting for the next Prelims notification." },
+      { title: "CONSTITUTIONAL EGGS EXPERT", desc: "Can articulate the nuances of Article 370 flawlessly while simultaneously identifying the perfect boil time for six eggs." }
+    ],
+    SSC: [
+      { title: "SENIOR FILE STACKER (L1)", desc: "Possesses the unique ability to create perfectly vertical stacks of physical files that defy both gravity and logic." },
+      { title: "RUBBER STAMP COMMANDER", desc: "Has developed a distinct wrist technique that allows for 120 official stamps per minute with minimal ink bleed." }
+    ],
+    Banking: [
+      { title: "LUNCH-HOUR ENFORCEMENT OFFICER", desc: "Empowered to immediately suspend all cash transactions precisely at 13:00 HRS, regardless of queue length." },
+      { title: "PASSBOOK ALIGNMENT GURU", desc: "Can feed a passbook into a dot-matrix printer on the first try, achieving 99.9% line accuracy. A rare skill." }
+    ],
+    Railway: [
+      { title: "PLATFORM ECHO MANAGER", desc: "Manages the acoustic properties of station announcements. Specializes in making 12:05 sound exactly like 14:05." },
+      { title: "TICKETLESS DETECTION UNIT", desc: "Able to identify an ticketless traveler by analyzing the frequency of their eye movements from 30 meters." }
+    ]
+  };
+
+  const form = document.getElementById('fateForm');
+  const resultView = document.getElementById('resultView');
+  const matchTitle = document.getElementById('matchTitle');
+  const matchDesc = document.getElementById('matchDesc');
+  const resetBtn = document.getElementById('resetBtn');
+
+  // Simple string hash function for consistent (non-random) results
+  function getHash(str) {
+    let hash = 0;
+    if (str.length === 0) return hash;
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash << 5) - hash + str.charCodeAt(i);
+      hash |= 0; // Convert to 32bit integer
+    }
+    return Math.abs(hash);
+  }
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault(); // Prevent page reload
+    
+    // 1. Get input values
+    const name = document.getElementById('candidateName').value.trim();
+    const exam = document.querySelector('input[name="exam"]:checked').value;
+
+    if (!name) return;
+
+    // 2. Determine Outcome using hashing
+    const list = outcomes[exam];
+    const index = getHash(name) % list.length;
+    const result = list[index];
+
+    // 3. Populate Results
+    matchTitle.textContent = `${name}: ${result.title}`;
+    matchDesc.textContent = result.desc;
+
+    // 4. Toggle Visibility
+    form.style.display = 'none';
+    resultView.style.display = 'block';
+  });
+
+  resetBtn.addEventListener('click', function() {
+    // Return to entry view
+    resultView.style.display = 'none';
+    form.style.display = 'block';
+    document.getElementById('candidateName').focus(); // Focus input for quick restart
+  });
+</script>
+
+</body>
+</html>
